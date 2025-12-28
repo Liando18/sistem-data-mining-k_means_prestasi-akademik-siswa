@@ -1,0 +1,186 @@
+{% extends "base.html" %} {% block title %}Dashboard - MTSN Pasaman{% endblock
+%} {% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="page-title">Dashboard</h1>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-12">
+      <div
+        class="alert alert-success d-flex align-items-start"
+        role="alert"
+        style="border-left: 6px solid #1cc88a">
+        <i class="fas fa-leaf fa-2x me-3 mt-1"></i>
+        <div>
+          <h5 class="alert-heading mb-1">
+            Selamat Datang di Sistem Data Mining MTsN 4 Pasaman
+          </h5>
+
+          {% if session_user.role == '1' %}
+          <p class="mb-0">
+            Anda login sebagai <strong>Operator Sekolah</strong>. Sistem ini
+            memberikan akses penuh untuk mengelola data pengguna, data siswa,
+            data kelas, serta menjalankan proses klasterisasi prestasi akademik
+            menggunakan algoritma <strong>K-Means</strong>.
+          </p>
+
+          {% elif session_user.role == '2' %}
+          <p class="mb-0">
+            Anda login sebagai <strong>Kepala Sekolah</strong>. Sistem ini
+            digunakan untuk memantau dan mengevaluasi hasil klasterisasi
+            prestasi akademik siswa sebagai dasar pengambilan keputusan
+            strategis di lingkungan sekolah.
+          </p>
+
+          {% elif session_user.role == '3' %}
+          <p class="mb-0">
+            Anda login sebagai <strong>Guru</strong>. Sistem ini digunakan untuk
+            melakukan input dan pengelolaan data penilaian siswa yang akan
+            diproses menggunakan algoritma <strong>K-Means</strong>.
+          </p>
+
+          {% else %}
+          <p class="mb-0">
+            Sistem ini merupakan penerapan <strong>data mining</strong> untuk
+            klasterisasi siswa berdasarkan prestasi akademik menggunakan
+            algoritma <strong>K-Means</strong>.
+          </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if session_user.role == '1' %}
+  <div class="row mb-3">
+    <div class="col-md-4 mb-3">
+      <div class="card stats-card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="stats-label">Total Data Operasional</p>
+              <h3 class="stats-value">{{total_user}}</h3>
+            </div>
+            <div
+              class="stats-icon"
+              style="
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              ">
+              <i class="fas fa-chalkboard-user"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card stats-card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="stats-label">Total Data Siswa</p>
+              <h3 class="stats-value">{{total_siswa}}</h3>
+            </div>
+            <div
+              class="stats-icon"
+              style="
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+              ">
+              <i class="fas fa-users"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <div class="card stats-card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <p class="stats-label">Total Data Kelas</p>
+              <h3 class="stats-value">{{total_kelas}}</h3>
+            </div>
+            <div
+              class="stats-icon"
+              style="
+                background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+              ">
+              <i class="fas fa-door-open"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %} {% if session_user.role in ['1', '2'] %}
+  <div class="row mb-4">
+    <div class="col-md-12 mx-auto">
+      <div class="card">
+        <div class="card-header border-bottom">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-chart-pie me-2"></i>
+            Distribusi Hasil Klasterisasi Siswa
+          </h5>
+        </div>
+        <div class="card-body text-center">
+          <canvas
+            id="dashboardPieChart"
+            style="max-width: 400px; margin: 0 auto"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+<script>
+  const ctx = document.getElementById('dashboardPieChart').getContext('2d');
+
+  const labels = {{ chart_labels | tojson }};
+  const dataValues = {{ chart_data | tojson }};
+
+  new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: dataValues,
+        backgroundColor: [
+          '#1cc88a',
+          '#36b9cc',
+          '#f6c23e',
+          '#e74a3b',
+          '#858796'
+        ],
+        borderColor: '#ffffff',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom'
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const total = dataValues.reduce((a, b) => a + b, 0);
+              const value = context.parsed;
+              const percent = ((value / total) * 100).toFixed(1);
+              return `${context.label}: ${value} siswa (${percent}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+</script>
+
+{% endblock %}

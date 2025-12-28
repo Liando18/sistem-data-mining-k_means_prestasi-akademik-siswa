@@ -1,0 +1,234 @@
+{% extends "base.html" %} {% block title %}Data Siswa - MTSN Pasaman{% endblock
+%} {% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <h1 class="page-title">Kelola Data Siswa</h1>
+      <div>
+        <button
+          class="btn btn-primary me-2"
+          data-bs-toggle="modal"
+          data-bs-target="#importModal">
+          <i class="fas fa-file-import me-2"></i>Import Excel/CSV
+        </button>
+        <button
+          class="btn btn-success"
+          data-bs-toggle="modal"
+          data-bs-target="#siswaModal">
+          <i class="fas fa-plus me-2"></i>Tambah Siswa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %} {% for category, message in messages %}
+  <div
+    class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show"
+    role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %} {% endif %} {% endwith %}
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header border-bottom">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>Data Siswa
+          </h5>
+        </div>
+        <div class="table-responsive">
+          <table
+            class="table table-hover mb-0 table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 50px">No</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th style="width: 120px">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if siswas %} {% for siswa in siswas %}
+              <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td>{{ siswa.nisn }}</td>
+                <td>{{ siswa.nama_siswa }}</td>
+                <td>{{ siswa.kelas.kelas }}</td>
+                <td class="text-center">
+                  <button
+                    class="btn btn-sm btn-warning"
+                    data-bs-toggle="modal"
+                    data-bs-target="#siswaModal"
+                    onclick="populateForm({{ siswa.id_siswa }}, '{{ siswa.nisn }}', '{{ siswa.nama_siswa }}', {{ siswa.id_kelas }})">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <a
+                    href="{{ url_for('dashboard.delete_siswa', id=siswa.id_siswa) }}"
+                    class="btn btn-sm btn-danger"
+                    onclick="return confirm('Apakah Anda yakin ingin menghapus siswa &quot;{{ siswa.nama_siswa }}&quot;?')">
+                    <i class="fas fa-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %} {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4">
+                  <p class="text-muted mb-0">Belum ada data siswa</p>
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="siswaModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Tambah Data Siswa</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"></button>
+      </div>
+      <form
+        id="siswaForm"
+        method="POST"
+        action="{{ url_for('dashboard.data_siswa') }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="nisn" class="form-label">NISN</label>
+            <input
+              type="text"
+              class="form-control"
+              id="nisn"
+              name="nisn"
+              required />
+          </div>
+
+          <div class="mb-3">
+            <label for="nama_siswa" class="form-label">Nama Siswa</label>
+            <input
+              type="text"
+              class="form-control"
+              id="nama_siswa"
+              name="nama_siswa"
+              required />
+          </div>
+
+          <div class="mb-3">
+            <label for="id_kelas" class="form-label">Kelas</label>
+            <select class="form-select" id="id_kelas" name="id_kelas" required>
+              <option value="">Pilih Kelas</option>
+              {% for kelas in kelas_list %}
+              <option value="{{ kelas.id_kelas }}">{{ kelas.kelas }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+            Batal
+          </button>
+          <button type="submit" class="btn btn-success" id="submitBtn">
+            <i class="fas fa-save me-2"></i>Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="importModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Import Data Siswa</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"></button>
+      </div>
+      <form
+        method="POST"
+        action="{{ url_for('dashboard.import_siswa') }}"
+        enctype="multipart/form-data">
+        <div class="modal-body">
+          <div class="alert alert-info">
+            <strong>Format File:</strong>
+            <ul class="mb-0 mt-2">
+              <li>File harus berupa Excel (.xlsx, .xls) atau CSV</li>
+              <li>
+                Kolom: <strong>NISN</strong>, <strong>Nama Siswa</strong>,
+                <strong>ID Kelas</strong>
+              </li>
+              <li>Contoh: 12345678901, Andi Wijaya, 1</li>
+            </ul>
+          </div>
+
+          <div class="mb-3">
+            <label for="file" class="form-label">Pilih File</label>
+            <input
+              type="file"
+              class="form-control"
+              id="file"
+              name="file"
+              accept=".xlsx,.xls,.csv"
+              required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+            Batal
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-upload me-2"></i>Import
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function populateForm(id, nisn, nama_siswa, id_kelas) {
+    document.getElementById(
+      "siswaForm"
+    ).action = `/dashboard/data/siswa/edit/${id}`;
+    document.getElementById("modalTitle").textContent = "Edit Data Siswa";
+    document.getElementById("submitBtn").innerHTML =
+      '<i class="fas fa-sync me-2"></i>Update';
+    document.getElementById("nisn").value = nisn;
+    document.getElementById("nama_siswa").value = nama_siswa;
+    document.getElementById("id_kelas").value = id_kelas;
+  }
+
+  document
+    .getElementById("siswaModal")
+    .addEventListener("show.bs.modal", function (e) {
+      if (!e.relatedTarget.onclick) {
+        document.getElementById(
+          "siswaForm"
+        ).action = `{{ url_for('dashboard.data_siswa') }}`;
+        document.getElementById("modalTitle").textContent = "Tambah Data Siswa";
+        document.getElementById("submitBtn").innerHTML =
+          '<i class="fas fa-save me-2"></i>Simpan';
+        document.getElementById("siswaForm").reset();
+      }
+    });
+</script>
+{% endblock %}

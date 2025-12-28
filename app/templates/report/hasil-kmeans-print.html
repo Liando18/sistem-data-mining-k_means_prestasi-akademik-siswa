@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cetak Hasil K-Means - MTSN 4 Pasaman</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+      @media print {
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        .no-print {
+          display: none;
+        }
+      }
+      .korp {
+        border-bottom: 4px solid #000;
+        padding-bottom: 15px;
+        margin-bottom: 30px;
+      }
+
+      .korp-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+      }
+
+      .logo {
+        margin-top: 10px;
+        width: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .instansi-info h2 {
+        margin-top: 10px;
+        font-size: 22px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .instansi-info p {
+        margin: 3px 0;
+        font-size: 13px;
+      }
+
+      .content {
+        margin: 30px 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 30px;
+      }
+      table thead {
+        background-color: #f0f0f0;
+      }
+      table th,
+      table td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: center;
+      }
+      table th {
+        font-weight: bold;
+        font-size: 12px;
+      }
+      table td {
+        font-size: 12px;
+      }
+      .footer {
+        margin-top: 50px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .footer-item {
+        width: 300px;
+        text-align: center;
+      }
+      .footer-item .location-date {
+        margin-bottom: 50px;
+        font-size: 12px;
+      }
+      .footer-item .signature {
+        margin-bottom: 10px;
+        min-height: 60px;
+        border-top: 1px solid #000;
+      }
+      .footer-item .name {
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .footer-item .nip {
+        font-size: 11px;
+      }
+      .info-box {
+        border: 1px solid #000;
+        padding: 15px;
+        border-radius: 6px;
+        background: #f9f9f9;
+        margin-bottom: 20px;
+      }
+      .info-title {
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #000;
+        padding-bottom: 5px;
+      }
+      .summary-box {
+        border: 1px solid #000;
+        padding: 12px;
+        background: #f5f5f5;
+        border-radius: 6px;
+        width: 300px;
+      }
+      .summary-box p {
+        margin: 4px 0;
+        font-size: 13px;
+      }
+      .info-box p {
+        font-size: 11px !important;
+        margin: 3px 0;
+      }
+      .info-title {
+        font-size: 13px !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <div id="printContent">
+            <div class="korp">
+              <div class="korp-header">
+                <div class="logo">
+                  <img
+                    src="{{ url_for('static', filename='img/2.png') }}"
+                    alt="Logo"
+                    style="width: 80px; height: 80px" />
+                </div>
+                <div class="instansi-info">
+                  <h2>MADRASAH TSANAWIYAH NEGERI 4 PASAMAN</h2>
+                  <p>
+                    JL. Kampung Talang No.25, Nagari Ganggo Hilia, Kecamatan
+                    Bonjol, Kabupaten Pasaman, Sumatera Barat 26264
+                  </p>
+                </div>
+                <div class="logo">
+                  <img
+                    src="{{ url_for('static', filename='img/1.png') }}"
+                    alt="Logo"
+                    style="width: 80px" />
+                </div>
+              </div>
+            </div>
+
+            <div class="content">
+              <h5 class="fw-bolder text-center mb-4">
+                {% if klaster_filter %} {% if klaster_filter == '1' %} LAPORAN
+                HASIL KLASTERISASI SISWA BERPRESTASI TINGGI MENGGUNAKAN METODE
+                K-MEANS {% elif klaster_filter == '2' %} LAPORAN HASIL
+                KLASTERISASI SISWA BERPRESTASI SEDANG MENGGUNAKAN METODE K-MEANS
+                {% elif klaster_filter == '3' %} LAPORAN HASIL KLASTERISASI
+                SISWA BERPRESTASI RENDAH MENGGUNAKAN METODE K-MEANS {% endif %}
+                {% else %} LAPORAN HASIL KLASTERISASI SISWA BERPRESTASI
+                MENGGUNAKAN ALGORITMA K-MEANS {% endif %}
+              </h5>
+              <div class="info-box">
+                <div class="info-title">
+                  <i class="fas fa-info-circle me-1"></i> Keterangan Atribut
+                  Penilaian
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <p><strong>K1:</strong> Rata-rata Nilai Semester Ganjil</p>
+                    <p><strong>K2:</strong> Ranking Semester Ganjil</p>
+                    <p><strong>K3:</strong> Rata-rata Nilai Semester Genap</p>
+                  </div>
+
+                  <div class="col-md-6">
+                    <p><strong>K4:</strong> Ranking Semester Genap</p>
+                    <p><strong>K5:</strong> Jumlah Prestasi</p>
+                  </div>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 30px">No</th>
+                    <th>NISN</th>
+                    <th>Nama Siswa</th>
+                    <th>Kelas</th>
+                    <th>K1</th>
+                    <th>K2</th>
+                    <th>K3</th>
+                    <th>K4</th>
+                    <th>K5</th>
+                    {% if not klaster_filter %}
+                    <th>Keterangan</th>
+                    {% endif %}
+                  </tr>
+                </thead>
+                <tbody id="printTable">
+                  {% if hasil_list %} {% for item in hasil_list %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.nisn }}</td>
+                    <td style="text-align: left">{{ item.nama_siswa }}</td>
+                    <td>{{ item.kelas }}</td>
+                    <td>{{ "%.2f"|format(item.rrgp) }}</td>
+                    <td>{{ item.rsp }}</td>
+                    <td>{{ "%.2f"|format(item.rrgl) }}</td>
+                    <td>{{ item.rsl }}</td>
+                    <td>{{ item.jp }}</td>
+                    {% if not klaster_filter %}
+                    <td>{{ item.keterangan }}</td>
+                    {% endif %}
+                  </tr>
+                  {% endfor %} {% else %}
+                  <tr>
+                    <td colspan="9">Tidak ada data</td>
+                  </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+
+              {% if not klaster_filter %}
+              <div class="summary-box">
+                <p><strong>Ringkasan Klaster:</strong></p>
+                <p>Berprestasi Tinggi : {{ jumlah_tinggi }} siswa</p>
+                <p>Berprestasi Sedang : {{ jumlah_sedang }} siswa</p>
+                <p>Berprestasi Rendah : {{ jumlah_rendah }} siswa</p>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="footer">
+              <div class="footer-item">
+                <div class="location-date">
+                  Lubuk Sikaping, <span id="printDate"></span>
+                  <div class="name">Kepala Sekolah</div>
+                </div>
+                <div class="nip">Syamsu, S.Pd.I</div>
+                <div class="nip">NIP. 198904202019032019</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function formatDate() {
+        const months = [
+          "Januari",
+          "Februari",
+          "Maret",
+          "April",
+          "Mei",
+          "Juni",
+          "Juli",
+          "Agustus",
+          "September",
+          "Oktober",
+          "November",
+          "Desember",
+        ];
+        const today = new Date();
+        const day = String(today.getDate()).padStart(2, "0");
+        const month = months[today.getMonth()];
+        const year = today.getFullYear();
+        return `${day} ${month} ${year}`;
+      }
+
+      document.getElementById("printDate").textContent = formatDate();
+
+      window.addEventListener("load", function () {
+        window.print();
+      });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

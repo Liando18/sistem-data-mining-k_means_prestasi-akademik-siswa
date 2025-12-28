@@ -1,0 +1,188 @@
+{% extends "base.html" %} {% block title %}Data Guru - MTSN Pasaman{% endblock
+%} {% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <h1 class="page-title">Kelola Data Operasional</h1>
+      <button
+        class="btn btn-success"
+        data-bs-toggle="modal"
+        data-bs-target="#guruModal">
+        <i class="fas fa-plus me-2"></i>Tambah User
+      </button>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %} {% for category, message in messages %}
+  <div
+    class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show"
+    role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %} {% endif %} {% endwith %}
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header border-bottom">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>Data Operasional
+          </h5>
+        </div>
+        <div class="table-responsive">
+          <table
+            class="table table-hover mb-0 table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 50px">No</th>
+                <th>Username</th>
+                <th>Nama</th>
+                <th>Role</th>
+                <th style="width: 120px">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if users %} {% for user in users %}
+              <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.nama_user }}</td>
+                <td>
+                  <span
+                    class="badge {% if user.role == 2 %}bg-danger{% elif user.role == 1 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                    {{ user.get_role_name() }}
+                  </span>
+                </td>
+                <td class="text-center">
+                  <button
+                    class="btn btn-sm btn-warning"
+                    data-bs-toggle="modal"
+                    data-bs-target="#guruModal"
+                    onclick="populateForm({{ user.id_user }}, '{{ user.username }}', '{{ user.password }}', '{{ user.nama_user }}', {{ user.role }})">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <a
+                    href="{{ url_for('dashboard.delete_guru', id=user.id_user) }}"
+                    class="btn btn-sm btn-danger"
+                    onclick="return confirm('Apakah Anda yakin ingin menghapus user &quot;{{ user.nama_user }}&quot;?')">
+                    <i class="fas fa-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %} {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4">
+                  <p class="text-muted mb-0">Belum ada data user</p>
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="guruModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Tambah Data User</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"></button>
+      </div>
+      <form
+        id="guruForm"
+        method="POST"
+        action="{{ url_for('dashboard.data_guru') }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input
+              type="text"
+              class="form-control"
+              id="username"
+              name="username"
+              required />
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              required />
+          </div>
+
+          <div class="mb-3">
+            <label for="nama_user" class="form-label">Nama User</label>
+            <input
+              type="text"
+              class="form-control"
+              id="nama_user"
+              name="nama_user"
+              required />
+          </div>
+
+          <div class="mb-3">
+            <label for="role" class="form-label">Role</label>
+            <select class="form-select" id="role" name="role" required>
+              <option value="">Pilih Role</option>
+              <option value="2">Kepala</option>
+              <option value="1">Operator</option>
+              <option value="3">Guru</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+            Batal
+          </button>
+          <button type="submit" class="btn btn-success" id="submitBtn">
+            <i class="fas fa-save me-2"></i>Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function populateForm(id, username, password, nama_user, role) {
+    document.getElementById(
+      "guruForm"
+    ).action = `/dashboard/data/guru/edit/${id}`;
+    document.getElementById("modalTitle").textContent = "Edit Data User";
+    document.getElementById("submitBtn").innerHTML =
+      '<i class="fas fa-sync me-2"></i>Update';
+    document.getElementById("username").value = username;
+    document.getElementById("password").value = password;
+    document.getElementById("nama_user").value = nama_user;
+    document.getElementById("role").value = role;
+  }
+
+  document
+    .getElementById("guruModal")
+    .addEventListener("show.bs.modal", function (e) {
+      if (!e.relatedTarget.onclick) {
+        document.getElementById(
+          "guruForm"
+        ).action = `{{ url_for('dashboard.data_guru') }}`;
+        document.getElementById("modalTitle").textContent = "Tambah Data User";
+        document.getElementById("submitBtn").innerHTML =
+          '<i class="fas fa-save me-2"></i>Simpan';
+        document.getElementById("guruForm").reset();
+      }
+    });
+</script>
+{% endblock %}

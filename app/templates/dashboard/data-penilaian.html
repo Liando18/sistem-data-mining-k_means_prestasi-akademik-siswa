@@ -1,0 +1,320 @@
+{% extends "base.html" %} {% block title %}Data Penilaian - MTSN Pasaman{%
+endblock %} {% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <h1 class="page-title">Kelola Data Penilaian</h1>
+      <div>
+        <button
+          class="btn btn-primary me-2"
+          data-bs-toggle="modal"
+          data-bs-target="#importModal">
+          <i class="fas fa-file-import me-2"></i>Import Excel/CSV
+        </button>
+        <button
+          class="btn btn-success"
+          data-bs-toggle="modal"
+          data-bs-target="#penilaianModal">
+          <i class="fas fa-plus me-2"></i>Tambah Penilaian
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %} {% for category, message in messages %}
+  <div
+    class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show"
+    role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %} {% endif %} {% endwith %}
+
+  <div class="row mb-2">
+    <div class="col-12">
+      <div class="alert alert-primary">
+        <h6 class="alert-heading mb-3">
+          <i class="fas fa-info-circle me-2"></i>Keterangan Atribut Penilaian
+        </h6>
+        <div class="row">
+          <div class="col-md-6">
+            <p class="mb-2">
+              <strong>K1:</strong> Rata-rata Nilai Semester Ganjil
+            </p>
+            <p class="mb-2"><strong>K2:</strong> Ranking Semester Ganjil</p>
+            <p class="mb-0">
+              <strong>K3:</strong> Rata-rata Nilai Semester Genap
+            </p>
+          </div>
+          <div class="col-md-6">
+            <p class="mb-2"><strong>K4:</strong> Ranking Semester Genap</p>
+            <p class="mb-0"><strong>K5:</strong> Jumlah Prestasi</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header border-bottom">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>Data Penilaian
+          </h5>
+        </div>
+        <div class="table-responsive">
+          <table
+            class="table table-hover mb-0 table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 50px">No</th>
+                <th>Siswa</th>
+                {% if session_user.role == '1' %}
+                <th>Kelas</th>
+                {% endif %}
+                <th>K1</th>
+                <th>K2</th>
+                <th>K3</th>
+                <th>K4</th>
+                <th>K5</th>
+                <th style="width: 120px">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if penilaians %} {% for penilaian in penilaians %}
+              <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td>{{ penilaian.siswa.nama_siswa }}</td>
+                {% if session_user.role == '1' %}
+                <td>{{ penilaian.siswa.kelas.kelas }}</td>
+                {% endif %}
+                <td class="text-center">{{ penilaian.rrgp }}</td>
+                <td class="text-center">{{ penilaian.rsp }}</td>
+                <td class="text-center">{{ penilaian.rrgl }}</td>
+                <td class="text-center">{{ penilaian.rsl }}</td>
+                <td class="text-center">{{ penilaian.jp }}</td>
+                <td class="text-center">
+                  <button
+                    class="btn btn-sm btn-warning"
+                    data-bs-toggle="modal"
+                    data-bs-target="#penilaianModal"
+                    onclick="populateForm({{ penilaian.id_penilaian }}, {{ penilaian.id_siswa }}, {{ penilaian.rrgp }}, {{ penilaian.rsp }}, {{ penilaian.rrgl }}, {{ penilaian.rsl }}, {{ penilaian.jp }})">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <a
+                    href="{{ url_for('dashboard.delete_penilaian', id=penilaian.id_penilaian) }}"
+                    class="btn btn-sm btn-danger"
+                    onclick="return confirm('Apakah Anda yakin ingin menghapus penilaian ini?')">
+                    <i class="fas fa-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %} {% else %}
+              <tr>
+                <td colspan="9" class="text-center py-4">
+                  <p class="text-muted mb-0">Belum ada data penilaian</p>
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="penilaianModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Tambah Data Penilaian</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"></button>
+      </div>
+      <form
+        id="penilaianForm"
+        method="POST"
+        action="{{ url_for('dashboard.data_penilaian') }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="id_siswa" class="form-label">Siswa</label>
+            <select class="form-select" id="id_siswa" name="id_siswa" required>
+              <option value="">Pilih Siswa</option>
+              {% for siswa in siswas %}
+              <option value="{{ siswa.id_siswa }}">
+                {{ siswa.nama_siswa }} - {{ siswa.kelas.kelas }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="rrgp" class="form-label"
+                >RRGP (Rata-rata Semester Ganjil)</label
+              >
+              <input
+                type="number"
+                step="0.01"
+                class="form-control"
+                id="rrgp"
+                name="rrgp"
+                required />
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="rsp" class="form-label"
+                >RSP (Ranking Semester Ganjil)</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="rsp"
+                name="rsp"
+                required />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="rrgl" class="form-label"
+                >RRGL (Rata-rata Semester Genap)</label
+              >
+              <input
+                type="number"
+                step="0.01"
+                class="form-control"
+                id="rrgl"
+                name="rrgl"
+                required />
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="rsl" class="form-label"
+                >RSL (Ranking Semester Genap)</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="rsl"
+                name="rsl"
+                required />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="jp" class="form-label">JP (Jumlah Prestasi)</label>
+            <input
+              type="number"
+              class="form-control"
+              id="jp"
+              name="jp"
+              required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+            Batal
+          </button>
+          <button type="submit" class="btn btn-success" id="submitBtn">
+            <i class="fas fa-save me-2"></i>Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="importModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Import Data Penilaian</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"></button>
+      </div>
+      <form
+        method="POST"
+        action="{{ url_for('dashboard.import_penilaian') }}"
+        enctype="multipart/form-data">
+        <div class="modal-body">
+          <div class="alert alert-info">
+            <strong>Format File:</strong>
+            <ul class="mb-0 mt-2">
+              <li>File harus berupa Excel (.xlsx, .xls) atau CSV</li>
+              <li>
+                Kolom: <strong>ID Siswa</strong>, <strong>RRGP</strong>,
+                <strong>RSP</strong>, <strong>RRGL</strong>,
+                <strong>RSL</strong>,
+                <strong>JP</strong>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mb-3">
+            <label for="file" class="form-label">Pilih File</label>
+            <input
+              type="file"
+              class="form-control"
+              id="file"
+              name="file"
+              accept=".xlsx,.xls,.csv"
+              required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal">
+            Batal
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-upload me-2"></i>Import
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function populateForm(id, id_siswa, rrgp, rsp, rrgl, rsl, jp) {
+    document.getElementById(
+      "penilaianForm"
+    ).action = `/dashboard/data/penilaian/edit/${id}`;
+    document.getElementById("modalTitle").textContent = "Edit Data Penilaian";
+    document.getElementById("submitBtn").innerHTML =
+      '<i class="fas fa-sync me-2"></i>Update';
+    document.getElementById("id_siswa").value = id_siswa;
+    document.getElementById("rrgp").value = rrgp;
+    document.getElementById("rsp").value = rsp;
+    document.getElementById("rrgl").value = rrgl;
+    document.getElementById("rsl").value = rsl;
+    document.getElementById("jp").value = jp;
+  }
+
+  document
+    .getElementById("penilaianModal")
+    .addEventListener("show.bs.modal", function (e) {
+      if (!e.relatedTarget.onclick) {
+        document.getElementById(
+          "penilaianForm"
+        ).action = `{{ url_for('dashboard.data_penilaian') }}`;
+        document.getElementById("modalTitle").textContent =
+          "Tambah Data Penilaian";
+        document.getElementById("submitBtn").innerHTML =
+          '<i class="fas fa-save me-2"></i>Simpan';
+        document.getElementById("penilaianForm").reset();
+      }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %} {% block title %}Hasil K-Means - MTSN Pasaman{% endblock
+%} {% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="page-title">Hasil Klasterisasi K-Means</h1>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header border-bottom">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-filter me-2"></i>Filter Data
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row align-items-end">
+            <div class="col-md-4">
+              <label for="klasterFilter" class="form-label">Klaster</label>
+              <select class="form-select" id="klasterFilter">
+                <option value="">Semuanya</option>
+                {% for klaster in klasters %}
+                <option value="{{ klaster.id_klaster }}"
+                  {% if selected_klaster|string == klaster.id_klaster|string %}selected{% endif %}>
+                  {{ klaster.keterangan }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          <div class="col-md-2">
+            <label class="form-label d-none d-md-block">&nbsp;</label>
+            <button class="btn btn-info w-100" id="filterBtn">
+              <i class="fas fa-search me-2"></i>Lihat Hasil
+            </button>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" id="resultSection" {% if not hasil_list %}style="display: none"{% endif %}>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header border-bottom">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-table me-2"></i>Hasil Klasterisasi
+            </h5>
+            <span class="badge bg-info" id="totalData"></span>
+          </div>
+          <button class="btn btn-primary mt-3" id="printBtn" {% if not hasil_list %}style="display: none"{% endif %}>
+            <i class="fas fa-print me-2"></i>Cetak
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 50px">No</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th>K1</th>
+                <th>K2</th>
+                <th>K3</th>
+                <th>K4</th>
+                <th>K5</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="resultTable">
+              {% if hasil_list %}
+                {% for item in hasil_list %}
+                <tr>
+                  <td class="text-center">{{ loop.index }}</td>
+                  <td>{{ item.nisn }}</td>
+                  <td>{{ item.nama_siswa }}</td>
+                  <td>{{ item.kelas }}</td>
+                  <td class="text-center">{{ "%.2f"|format(item.rrgp) }}</td>
+                  <td class="text-center">{{ item.rsp }}</td>
+                  <td class="text-center">{{ "%.2f"|format(item.rrgl) }}</td>
+                  <td class="text-center">{{ item.rsl }}</td>
+                  <td class="text-center">{{ item.jp }}</td>
+                  <td>
+                    <span class="badge bg-primary">{{ item.keterangan }}</span>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+              <tr>
+                <td colspan="9" class="text-center py-4">
+                  <p class="text-muted mb-0">Belum ada data hasil klasterisasi</p>
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('filterBtn').addEventListener('click', function() {
+    const klasterId = document.getElementById('klasterFilter').value;
+    const url = new URL(window.location);
+    
+    if (klasterId) {
+      url.searchParams.set('klaster', klasterId);
+    } else {
+      url.searchParams.delete('klaster');
+    }
+    
+    window.location.href = url.toString();
+  });
+
+  document.getElementById('printBtn').addEventListener('click', function() {
+    alert('Fitur cetak akan segera tersedia');
+  });
+
+  const totalData = document.querySelectorAll('#resultTable tbody tr').length;
+  if (totalData > 0) {
+    document.getElementById('totalData').textContent = `Total: ${totalData} siswa`;
+    document.getElementById('resultSection').style.display = 'block';
+  }
+  document.getElementById('printBtn').addEventListener('click', function() {
+    const klasterId = document.getElementById('klasterFilter').value;
+    let url = '/dashboard/laporan/K-Means/cetak';
+    
+    if (klasterId) {
+      url += '?klaster=' + klasterId;
+    }
+    
+    window.open(url, '_blank');
+  });
+</script>
+{% endblock %}
